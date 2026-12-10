@@ -1,0 +1,15 @@
+# Core (Phase 1+). Install the CPU build of torch with:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+numpy
+matplotlib
+tqdm
+pyyaml
+
+# Testing
+pytest
+
+# Added in later phases (kept here so the environment is reproducible):
+# streamlit        # Phase 7 demo app
+# torchmetrics     # Phase 6, FID only
