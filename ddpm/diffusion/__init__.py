@@ -14,6 +14,7 @@ from ddpm.diffusion.schedules import (
     make_noise_schedule,
 )
 from ddpm.diffusion.forward import extract, q_sample
+from ddpm.diffusion.samplers import ddpm_sample
 
 __all__ = [
     "NoiseSchedule",
@@ -22,4 +23,5 @@ __all__ = [
     "make_noise_schedule",
     "extract",
     "q_sample",
+    "ddpm_sample",
 ]

@@ -104,3 +104,74 @@ def plot_forward_process(
     fig.savefig(out_path, dpi=150)
     plt.close(fig)  # free the figure: scripts can produce many of these
     return out_path
+
+
+def save_image_grid(
+    images: Tensor,
+    out_path: str | Path,
+    title: str = "Generated samples",
+    columns: int = 4,
+) -> Path:
+    """Save a batch of model-space images as a compact PNG grid.
+
+    Args:
+        images: (B, C, H, W) generated image tensor, normally in [-1, 1].
+        out_path: destination PNG path; parent folders are created as needed.
+        title: text shown above the grid.
+        columns: desired number of images in each row.
+
+    Returns:
+        Path to the generated PNG.
+
+    Why it exists:
+        Sample grids provide a quick visual check during training and are easier
+        to compare between checkpoints than interactive displays.
+    """
+    if images.ndim != 4:
+        raise ValueError(f"expected (B, C, H, W), got shape {tuple(images.shape)}")
+    if images.shape[0] < 1 or columns < 1:
+        raise ValueError("images and columns must both be non-empty")
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    rows = (images.shape[0] + columns - 1) // columns
+    fig, axes = plt.subplots(rows, columns, figsize=(1.8 * columns, 1.8 * rows), squeeze=False)
+    for index, ax in enumerate(axes.flat):
+        if index < images.shape[0]:
+            ax.imshow(to_displayable(images[index]), cmap="gray", vmin=0.0, vmax=1.0)
+        ax.set_xticks([])
+        ax.set_yticks([])
+    fig.suptitle(title)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+    return out_path
+
+
+def plot_loss_curve(losses: Sequence[float], out_path: str | Path) -> Path:
+    """Plot the training loss values in update order and save them as a PNG.
+
+    Args:
+        losses: sequence of scalar loss values (one per optimizer update).
+        out_path: destination PNG path; parent folders are created as needed.
+
+    Returns:
+        Path to the generated PNG.
+
+    Why it exists:
+        A persistent loss plot makes optimization progress inspectable after a
+        run and complements the visual sample grids.
+    """
+    if not losses:
+        raise ValueError("losses must contain at least one value")
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.plot(range(1, len(losses) + 1), losses)
+    ax.set_xlabel("Optimizer step")
+    ax.set_ylabel("MSE noise-prediction loss")
+    ax.set_title("Training loss")
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+    return out_path
