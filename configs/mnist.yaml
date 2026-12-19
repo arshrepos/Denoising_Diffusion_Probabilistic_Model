@@ -1,0 +1,49 @@
+data:
+  name: mnist
+  root: data
+
+model:
+  in_channels: 1
+  image_size: 32
+  base_channels: 64
+  channel_mults: [1, 2, 2]
+  num_res_blocks: 2
+  attention_resolutions: []
+  dropout: 0.1
+
+diffusion:
+  schedule: linear
+  timesteps: 1000
+  beta_start: 0.0001
+  beta_end: 0.02
+
+train:
+  batch_size: 128
+  learning_rate: 0.0002
+  epochs: 30
+  ema_decay: 0.999
+  gradient_clip: 1.0
+  checkpoint_every: 5
+  sample_every: 5
+  num_sample_images: 16
+  data_root: data
+  num_workers: 0
+  max_train_images: null
+  overfit_steps: 300
+
+smoke:
+  model:
+    base_channels: 16
+    channel_mults: [1, 2]
+    num_res_blocks: 1
+    dropout: 0.0
+  diffusion:
+    timesteps: 50
+  train:
+    batch_size: 32
+    epochs: 1
+    checkpoint_every: 1
+    sample_every: 1
+    num_sample_images: 4
+    max_train_images: 256
+    overfit_steps: 200
